@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -7,31 +7,48 @@
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-    <div class="toolbar">
+    <header class="toolbar">
         <h1>logpipe</h1>
         <div class="controls">
-            <select id="sourceFilter">
-                <option value="">all sources</option>
+            <select id="sourceFilter" aria-label="Source filter">
+                <option value="" data-i18n="allSources">all sources</option>
             </select>
-            <select id="levelFilter">
-                <option value="">all levels</option>
-                <option value="critical">critical</option>
-                <option value="error">error</option>
-                <option value="warning">warning</option>
-                <option value="info">info</option>
-                <option value="debug">debug</option>
+            <select id="levelFilter" aria-label="Level filter">
+                <option value="" data-i18n="allLevels">all levels</option>
+                <option value="critical" data-i18n="levelCritical">critical</option>
+                <option value="error" data-i18n="levelError">error</option>
+                <option value="warning" data-i18n="levelWarning">warning</option>
+                <option value="info" data-i18n="levelInfo">info</option>
+                <option value="debug" data-i18n="levelDebug">debug</option>
             </select>
-            <input type="text" id="searchBox" placeholder="search...">
+            <input type="text" id="searchBox" placeholder="search..." data-i18n-placeholder="searchPlaceholder">
             <label class="toggle">
                 <input type="checkbox" id="autoScroll" checked>
-                auto-scroll
+                <span data-i18n="autoScroll">auto-scroll</span>
             </label>
-            <button id="clearBtn">clear</button>
+            <button id="clearBtn" type="button" data-i18n="clear">clear</button>
             <span id="lineCount" class="count">0 lines</span>
+            <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langLabel">
+                <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+                <button type="button" class="lang-btn" data-lang="uk" aria-pressed="false">UK</button>
+            </div>
+            <button id="themeToggle" class="theme-btn" type="button" title="Toggle theme" aria-label="Toggle theme">
+                <span class="theme-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                </span>
+            </button>
         </div>
+    </header>
+    <div id="errorBanner" class="error-banner hidden" role="alert">
+        <span id="errorText"></span>
+        <button id="errorDismiss" class="error-dismiss" type="button" aria-label="Dismiss">&times;</button>
     </div>
-    <div id="logContainer" class="log-container"></div>
-    <div id="status" class="status">connecting...</div>
+    <main id="logContainer" class="log-container">
+        <div class="empty-state" data-i18n="emptyLogs">Waiting for logs...</div>
+    </main>
+    <footer id="status" class="status">connecting...</footer>
     <script src="/static/app.js"></script>
 </body>
 </html>
