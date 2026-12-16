@@ -1,5 +1,7 @@
 # logpipe
 
+[English](README.md) · [Українська](README.uk.md)
+
 > Real-time streaming log viewer with WebSocket support, level filtering, and search.
 
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
