@@ -2,56 +2,31 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
-> Real-time streaming log viewer with WebSocket support, level filtering, and search.
+Follow several log files in one browser window. The watcher starts at the end of each file and sends new lines over `/ws/logs`.
 
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.104-009688?style=flat-square&logo=fastapi)](https://fastapi.tiangolo.com)
-[![WebSocket](https://img.shields.io/badge/WebSocket-Realtime-blueviolet?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)
-[![Python](https://img.shields.io/badge/Python-3.11-3776AB?style=flat-square&logo=python)](https://python.org)
-[![Docker](https://img.shields.io/badge/Docker-Ready-2496ED?style=flat-square&logo=docker)](https://docker.com)
-[![License](https://img.shields.io/badge/License-MIT-blue?style=flat-square)](LICENSE)
+## Watch a local file
 
-`#log-viewer` `#log-tail` `#websockets` `#fastapi` `#observability` `#devops` `#monitoring`
-
----
-
-## Features
-
-- **Multi-Source Log Tailing:** Tail multiple log files concurrently from your server.
-- **Auto-Detect Log Levels:** Automatically classifies `ERROR`, `WARN`, `INFO`, `DEBUG`, and `CRITICAL`.
-- **Real-Time Streaming:** Pushes new log lines to connected browsers instantly via WebSockets.
-- **Search & Filter:** Filter logs by origin source, minimum severity level, or substring query.
-- **Terminal UI:** Dark terminal-style interface with auto-scroll and line buffering.
-
-## Quick Start
+Run these commands from the repository root in a POSIX shell. Keep your existing `config.yml` if you already have one.
 
 ```bash
-# 1. Copy config
 cp config.example.yml config.yml
-
-# 2. Install & Run
+mkdir -p logs
+touch logs/app.log logs/nginx.log
 pip install -r requirements.txt
 uvicorn server:app --reload
 ```
 
-Open `http://localhost:8000` in your browser.
+Open [Logpipe](http://localhost:8000). In another terminal run `echo 'INFO reader connected' >> logs/app.log`. Filter by source or severity. If the view stays empty, check [/api/sources](http://localhost:8000/api/sources) and append another line after the watcher starts.
 
-## Docker
+## Run in Docker
+
+Use the same configuration and log directory. The example uses paths relative to `/app` inside the container.
 
 ```bash
 docker build -t logpipe .
-docker run -v /var/log:/app/logs -p 8000:8000 logpipe
+docker run --rm -p 127.0.0.1:8000:8000 -v "$PWD/logs:/app/logs:ro" -v "$PWD/config.yml:/app/config.yml:ro" logpipe
 ```
 
-## Configuration (`config.yml`)
+For tests, install `pip install pytest httpx` after the runtime dependencies and run `python -m pytest -q`.
 
-```yaml
-sources:
-  - name: app
-    path: ./logs/app.log
-  - name: nginx
-    path: /var/log/nginx/access.log
-
-max_lines: 1000
-host: 0.0.0.0
-port: 8000
-```
+[MIT](LICENSE)
