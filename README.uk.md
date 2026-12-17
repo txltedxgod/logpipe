@@ -2,31 +2,69 @@
 
 [English](README.md) · [Українська](README.uk.md)
 
+[![CI](https://github.com/txltedxgod/logpipe/actions/workflows/ci.yml/badge.svg)](https://github.com/txltedxgod/logpipe/actions/workflows/ci.yml)
+![License: MIT](https://img.shields.io/badge/License-MIT-3DA639.svg)
+
 Стежте за кількома журналами в одному вікні браузера. Програма починає читання з кінця кожного файлу й передає нові рядки через `/ws/logs`.
 
-## Перегляд локального журналу
+## Ключові особливості
 
-Виконайте команди з кореня проєкту в оболонці POSIX. Якщо вже маєте `config.yml`, пропустіть копіювання прикладу.
+- **Чітка структура на Python** — основні компоненти зосереджені в `.pytest_cache/ (CACHEDIR.TAG, README.md, v)`.
+- **Автоматична перевірка** — локальні тести та GitHub Actions CI.
+- **HTTP API** — надає `3` маршрутів, зокрема `GET /`.
 
-```bash
-cp config.example.yml config.yml
-mkdir -p logs
-touch logs/app.log logs/nginx.log
-pip install -r requirements.txt
-uvicorn server:app --reload
+---
+
+## Архітектура
+
+```mermaid
+flowchart LR
+    CLI[Клієнт / HTTP] --> API[FastAPI / Точка входу]
+    API --> SVC[Основна логіка та сховище]
 ```
 
-Відкрийте [Logpipe](http://localhost:8000). В іншому терміналі виконайте `echo 'INFO reader connected' >> logs/app.log`. Відфільтруйте рядки за джерелом або рівнем повідомлення. Якщо список порожній, перевірте [/api/sources](http://localhost:8000/api/sources) і додайте ще один рядок після запуску спостерігача.
+## Структура проєкту
 
-## Запуск у Docker
+```text
+.pytest_cache/ (CACHEDIR.TAG, README.md, v)
+.ruff_cache/ (0.17.5, CACHEDIR.TAG)
+Dockerfile
+config.example.yml
+config.py
+pyproject.toml
+requirements.txt
+server.py
+static/ (app.js, index.html, style.css)
+tests/ (test_logpipe.py)
+watcher.py
+```
 
-Використайте той самий файл налаштувань і каталог журналів. Шляхи в прикладі вказано відносно `/app` усередині контейнера.
+## Швидкий старт
+
+```bash
+pip install -r requirements.txt
+uvicorn server:app --host 0.0.0.0 --port 8000
+```
+
+### Docker
 
 ```bash
 docker build -t logpipe .
-docker run --rm -p 127.0.0.1:8000:8000 -v "$PWD/logs:/app/logs:ro" -v "$PWD/config.yml:/app/config.yml:ro" logpipe
 ```
 
-Після встановлення основних залежностей додайте `pip install pytest httpx` і запустіть тести командою `python -m pytest -q`.
+## Ендпоїнти API
+
+- `GET /`
+- `GET /health`
+- `GET /api/sources`
+
+## Тестування
+
+```bash
+ruff check .
+pytest -v tests/
+```
+
+## Ліцензія
 
 [MIT](LICENSE)
